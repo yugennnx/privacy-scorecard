@@ -124,7 +124,7 @@ class TrafficVpnService : VpnService() {
         // "Sadece DNS" VPN'i: rota olarak yalnizca sahte DNS adresi (/32)
         // ekleniyor, 0.0.0.0/0 DEGIL. Internet tarama boyunca kesilmez.
         val builder = Builder()
-            .setSession("Gizlilik Karnesi")
+            .setSession("Kizuki")
             .addAddress("10.0.0.2", 32)
             .addRoute(VIRTUAL_DNS, 32)
             .addDnsServer(VIRTUAL_DNS)
@@ -372,7 +372,7 @@ class TrafficVpnService : VpnService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Gizlilik Karnesi Izleme",
+                "Kizuki tarama",
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
@@ -392,7 +392,7 @@ class TrafficVpnService : VpnService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Gizlilik Karnesi · tarama sürüyor")
+            .setContentTitle("Kizuki · tarama sürüyor")
             .setContentText("Uygulamaların bağlantıları izleniyor. İnternetin kesilmez.")
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setOngoing(true)

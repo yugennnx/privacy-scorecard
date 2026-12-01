@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity() {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Gizlilik Karnesi tarama sonuçları ${record.id}")
+                putExtra(Intent.EXTRA_SUBJECT, "Kizuki tarama sonuçları ${record.id}")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(send, "Sonuçları paylaş"))

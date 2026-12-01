@@ -186,7 +186,7 @@ private fun Header(scanning: Boolean, onShowWelcome: () -> Unit) {
     Column(modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp)) {
         // Durum kapsulu basligin yaninda degil altinda: "SCANNING" genisleyince
         // basligi iki satira kirmasin.
-        Text("GİZLİLİK KARNESİ", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+        Text("KIZUKI", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         Text("UYGULAMALARIN SENİ KİMLERE ANLATTIĞINI GÖR", style = HudLabel.copy(color = AquaDeep))
         Spacer(Modifier.height(10.dp))

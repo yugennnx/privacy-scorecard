@@ -105,7 +105,7 @@ object ScanStore {
     /** Taramayi CSV dosyasi olarak yazar ve dosyayi dondurur. */
     fun exportCsv(context: Context, record: ScanRecord, database: TrackerDatabase): File {
         val dir = File(context.getExternalFilesDir(null), "exports").apply { mkdirs() }
-        val file = File(dir, "gizlilik-karnesi-${record.id}.csv")
+        val file = File(dir, "kizuki-${record.id}.csv")
         file.writeText(ScanCsv.build(record, database))
         return file
     }
