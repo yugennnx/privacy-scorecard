@@ -1,15 +1,13 @@
-# Kizuki ✦
-
-*Kizuki (気づき): Japoncada "fark etmek". Uygulamalarının seni kimlere anlattığını gör.*
+# Gizlilik Karnesi
 
 **Telefonundaki uygulamalar seni hangi reklam ve analitik şirketlerine anlatıyor?**
 
-Kizuki (eski adıyla Gizlilik Karnesi), Android uygulamalarının arka planda hangi takip (tracker) şirketlerine bağlandığını tespit eden ve her uygulamaya **A'dan F'ye bir gizlilik notu** veren bir Android uygulamasıdır. **Root gerektirmez, telefona sertifika kurmaz ve tarama sırasında interneti kesmez.**
+Gizlilik Karnesi, Android uygulamalarının arka planda hangi takip (tracker) şirketlerine bağlandığını tespit eden ve her uygulamaya **A'dan F'ye bir gizlilik notu** veren bir Android uygulamasıdır. **Root gerektirmez, telefona sertifika kurmaz ve tarama sırasında interneti kesmez.**
 
 > 🚧 **Geliştirme aşamasında.** Temel özellikler çalışıyor; yeni özellikler eklenmeye devam ediyor.
 
 <p align="center">
-  <img src="docs/tanitim.png" alt="Kizuki: tarama, uygulama notları, sade özet ve ayrıntılar">
+  <img src="docs/tanitim.png" alt="Gizlilik Karnesi: tarama, uygulama notları, sade özet ve ayrıntılar">
 </p>
 
 <p align="center"><i>Gerçek telefonda (Samsung Galaxy S23, Android 16) yapılan bir tarama: Brick Blast oyunu 60 saniyede 16 takip şirketine bağlandı ve F notu aldı.</i></p>

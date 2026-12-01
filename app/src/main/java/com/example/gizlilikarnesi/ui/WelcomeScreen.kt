@@ -35,18 +35,13 @@ fun WelcomeScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         item {
             Column(modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp)) {
-                Text("KIZUKI", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+                Text("GİZLİLİK KARNESİ", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 Text("HOŞ GELDİN", style = HudLabel.copy(color = AquaDeep))
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Kizuki (気づき), Japoncada \"fark etmek\" demek.",
-                    style = MaterialTheme.typography.bodySmall
-                )
                 Spacer(Modifier.height(12.dp))
                 Text(
                     "Telefonundaki uygulamalar arka planda reklam ve analitik şirketlerine bağlanır. " +
-                        "Kizuki bunları görünür kılar ve her uygulamaya A'dan F'ye bir not verir.",
+                        "Gizlilik Karnesi bunları görünür kılar ve her uygulamaya A'dan F'ye bir not verir.",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -67,7 +62,7 @@ fun WelcomeScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                 points = listOf(
                     "Android'de uygulama trafiğini görmenin root gerektirmeyen tek yolu bir VPN'dir.",
                     "Bu VPN yalnızca alan adı (DNS) sorgularını görür; web, video ve oyun trafiği normal yoldan gider.",
-                    "İnternetin kesilmez. Tarama sen durdurana kadar sürer; durdurunca VPN kapanır. Bildirimden de durdurabilirsin."
+                    "İnternetin kesilmez. Tarama bitince VPN kendiliğinden kapanır."
                 )
             )
         }
