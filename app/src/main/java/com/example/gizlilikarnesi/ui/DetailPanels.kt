@@ -56,6 +56,30 @@ fun EarlyContactsPanel(result: EarlyContacts.Result) {
 }
 
 // ---------------------------------------------------------------------------
+// "Sifreli DNS" uyarisi (bkz. analysis/EncryptedDns)
+// ---------------------------------------------------------------------------
+
+/** @param found sifreli DNS'e ait adres -> saglayici (bos degilse cagrilir) */
+@Composable
+fun EncryptedDnsPanel(found: Map<String, String>) {
+    val providers = found.values.distinct()
+    GlassPanel(label = "⚠ ŞİFRELİ DNS") {
+        Text(
+            "Bu uygulama şifreli bir DNS sunucusuna bağlandı (${providers.joinToString(", ")}).",
+            style = MaterialTheme.typography.titleSmall
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Şifreli DNS ile sorulan adresler bu taramaya uğramaz. Bu yüzden uygulamanın bazı bağlantıları " +
+                "listede eksik olabilir ve notu gerçekte olduğundan iyi görünebilir.",
+            style = MaterialTheme.typography.bodyMedium.copy(color = Ink)
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(found.keys.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+// ---------------------------------------------------------------------------
 // "Reklamcilarin gozunden sen" karti
 // ---------------------------------------------------------------------------
 

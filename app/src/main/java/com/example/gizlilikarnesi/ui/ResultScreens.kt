@@ -39,6 +39,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.example.gizlilikarnesi.analysis.formatDuration
 import com.example.gizlilikarnesi.analysis.AppReport
 import com.example.gizlilikarnesi.analysis.EarlyContacts
+import com.example.gizlilikarnesi.analysis.EncryptedDns
 import com.example.gizlilikarnesi.analysis.ReportSummarizer
 import com.example.gizlilikarnesi.analysis.PrivacyGrader
 import com.example.gizlilikarnesi.analysis.ScanRecord
@@ -377,6 +378,14 @@ private fun SubjectRow(report: AppReport, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            // Sifreli DNS kullanan uygulamalarda ayri satir: dar ekranda kesilmesin
+            if (EncryptedDns.detect(report.allDomains).isNotEmpty()) {
+                Text(
+                    "⚠ Şifreli DNS kullanıyor",
+                    style = MaterialTheme.typography.bodySmall.copy(color = AquaDeep),
+                    maxLines = 1
+                )
+            }
         }
         Spacer(Modifier.width(12.dp))
         GelBadge(report.grade, gradeGel(report.grade))
@@ -466,6 +475,12 @@ fun AppDetailScreen(
                 Spacer(Modifier.height(10.dp))
                 Text(summary.gradeExplanation, style = MaterialTheme.typography.bodySmall.copy(color = InkSoft))
             }
+        }
+
+        // --- Sifreli DNS uyarisi: bu uygulamanin bazi baglantilari gorunmeyebilir ---
+        val encryptedDns = EncryptedDns.detect(report.allDomains)
+        if (encryptedDns.isNotEmpty()) {
+            item { EncryptedDnsPanel(encryptedDns) }
         }
 
         // --- Ilk saniyeler: acilir acilmaz baglanilan takip sirketleri ---

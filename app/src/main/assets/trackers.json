@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "source": "DuckDuckGo Tracker Radar ve Exodus Privacy kategorilerinden elle derlenmis liste; v2: gercek telefon taramasinda gorulen reklam aglari eklendi (2026-11-20)",
+  "version": 3,
+  "source": "DuckDuckGo Tracker Radar ve Exodus Privacy kategorilerinden elle derlenmis liste; v2: gercek telefon taramasinda gorulen reklam aglari eklendi (2026-11-20); v3: 16 yeni uygulamali genis telefon testinde gorulen 20 tracker ve 8 altyapi eklendi (2026-12-03)",
   "trackers": [
     { "domain": "doubleclick.net", "company": "Google", "category": "ADVERTISING" },
     { "domain": "googlesyndication.com", "company": "Google", "category": "ADVERTISING" },
@@ -123,7 +123,27 @@
     { "domain": "analytics.google.com", "company": "Google", "category": "ANALYTICS" },
     { "domain": "adservice.google.com.tr", "company": "Google", "category": "ADVERTISING" },
     { "domain": "adform.net", "company": "Adform", "category": "ADVERTISING" },
-    { "domain": "pglstatp.com", "company": "ByteDance (Pangle)", "category": "ADVERTISING" }
+    { "domain": "pglstatp.com", "company": "ByteDance (Pangle)", "category": "ADVERTISING" },
+    { "domain": "i18n-pglstatp.com", "company": "ByteDance (Pangle)", "category": "ADVERTISING" },
+    { "domain": "tiktokpangle-cdn-us.com", "company": "ByteDance (Pangle)", "category": "ADVERTISING" },
+    { "domain": "tiktokpangle-b.us", "company": "ByteDance (Pangle)", "category": "ADVERTISING" },
+    { "domain": "sf-tk-sg.ibytedtos.com", "company": "ByteDance (Pangle)", "category": "ADVERTISING" },
+    { "domain": "inmobicdn.net", "company": "InMobi", "category": "ADVERTISING" },
+    { "domain": "adswizz.com", "company": "AdsWizz", "category": "ADVERTISING" },
+    { "domain": "bidease.com", "company": "Bidease", "category": "ADVERTISING" },
+    { "domain": "doubleverify.com", "company": "DoubleVerify", "category": "ADVERTISING" },
+    { "domain": "mobilefuse.com", "company": "MobileFuse", "category": "ADVERTISING" },
+    { "domain": "advertune.com", "company": "Advertune", "category": "ADVERTISING" },
+    { "domain": "gameanalytics.com", "company": "GameAnalytics", "category": "ANALYTICS" },
+    { "domain": "analytics.us.tiktok.com", "company": "ByteDance (TikTok)", "category": "ANALYTICS" },
+    { "domain": "marketingcloudapis.com", "company": "Salesforce (Marketing Cloud)", "category": "ANALYTICS" },
+    { "domain": "igodigital.com", "company": "Salesforce (Marketing Cloud)", "category": "ANALYTICS" },
+    { "domain": "dengage.com", "company": "Dengage", "category": "ANALYTICS" },
+    { "domain": "startup.mobile.yandex.net", "company": "Yandex", "category": "ANALYTICS" },
+    { "domain": "singular.net", "company": "Singular", "category": "ANALYTICS" },
+    { "domain": "incognia.com", "company": "Incognia", "category": "FINGERPRINTING" },
+    { "domain": "shipbook.io", "company": "Shipbook", "category": "CRASH_REPORTING" },
+    { "domain": "bugly.qq.com", "company": "Tencent (Bugly)", "category": "CRASH_REPORTING" }
   ],
   "infrastructure": [
     { "domain": "googleapis.com", "provider": "Google Cloud" },
@@ -149,6 +169,14 @@
     { "domain": "digitaloceanspaces.com", "provider": "DigitalOcean" },
     { "domain": "ytimg.com", "provider": "Google (YouTube)" },
     { "domain": "b-cdn.net", "provider": "Bunny CDN" },
-    { "domain": "yandexcloud.net", "provider": "Yandex Cloud" }
+    { "domain": "yandexcloud.net", "provider": "Yandex Cloud" },
+    { "domain": "ntp.org", "provider": "NTP Pool (saat eşitleme)" },
+    { "domain": "googlevideo.com", "provider": "Google (YouTube video)" },
+    { "domain": "jquery.com", "provider": "jQuery CDN" },
+    { "domain": "mncdn.com", "provider": "Medianova CDN" },
+    { "domain": "fastly-edge.com", "provider": "Fastly" },
+    { "domain": "discordapp.net", "provider": "Discord CDN" },
+    { "domain": "cloudflare-dns.com", "provider": "Cloudflare DNS (şifreli DNS)" },
+    { "domain": "resolver.arpa", "provider": "DNS keşfi (sistem)" }
   ]
 }
