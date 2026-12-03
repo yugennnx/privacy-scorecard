@@ -62,7 +62,7 @@ fun WelcomeScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
                 points = listOf(
                     "Android'de uygulama trafiğini görmenin root gerektirmeyen tek yolu bir VPN'dir.",
                     "Bu VPN yalnızca alan adı (DNS) sorgularını görür; web, video ve oyun trafiği normal yoldan gider.",
-                    "İnternetin kesilmez. Tarama bitince VPN kendiliğinden kapanır."
+                    "İnternetin kesilmez. Tarama sen durdurana kadar sürer; durdurunca VPN kapanır. Bildirimden de durdurabilirsin."
                 )
             )
         }
