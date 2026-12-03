@@ -349,7 +349,7 @@ private fun TelemetryStrip(
             TelemetryCell(
                 label = "SORGU",
                 value = telemetry.totalQueries.toString(),
-                subtext = telemetry.attributionPercent?.let { "%$it uygulama atandı" } ?: "DNS sorgusu",
+                subtext = telemetry.attributionPercent?.let { "%$it atandı" } ?: "DNS sorgusu",
                 modifier = Modifier.weight(1f)
             )
             val hasBlocked = telemetry.blockedQueries > 0
@@ -360,7 +360,7 @@ private fun TelemetryStrip(
                     hasBlocked -> "NXDOMAIN ile kesildi"
                     blockedCompanyCount > 0 -> "$blockedCompanyCount şirket listede"
                     showLiveTicker -> "aktif engel yok"
-                    else -> "engellenen sorgu yok"
+                    else -> "engellenen yok"
                 },
                 valueColor = if (hasBlocked) GelF.bottom else Ink,
                 subtextColor = when {
@@ -570,6 +570,7 @@ fun AppDetailScreen(
     onToggleBlock: (String) -> Unit = {}
 ) {
     val info = rememberAppInfo(report.packageName)
+    val permissions = rememberSensitivePermissions(report)
     val early = remember(report, firstSeen) { EarlyContacts.analyze(report, firstSeen) }
     val profile = rememberAdvertiserProfile(report, firstSeen, scanStartedAt)
     val summary = remember(report, info.label) { ReportSummarizer.summarize(report, info.label) }
@@ -644,6 +645,11 @@ fun AppDetailScreen(
         val encryptedDns = EncryptedDns.detect(report.allDomains)
         if (encryptedDns.isNotEmpty()) {
             item { EncryptedDnsPanel(encryptedDns) }
+        }
+
+        // --- Statik izinler + dinamik ag gozlemi birlesimi ---
+        if (permissions != null) {
+            item { SensitivePermissionsPanel(permissions) }
         }
 
         // --- Ilk saniyeler: acilir acilmaz baglanilan takip sirketleri ---
