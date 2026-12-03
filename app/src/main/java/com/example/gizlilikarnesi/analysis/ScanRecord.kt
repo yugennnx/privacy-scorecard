@@ -21,7 +21,11 @@ data class ScanRecord(
     /** Paket adi -> (domain -> o domainin bu taramada ilk sorulma zamani, ms) */
     val firstSeen: Map<String, Map<String, Long>> = emptyMap(),
     /** Engelleme listesi yuzunden NXDOMAIN ile cevaplanan sorgu sayisi */
-    val blockedQueries: Int = 0
+    val blockedQueries: Int = 0,
+    /** Onbellekten veya bekleyen es sorguya eklenerek yerelden yanitlanan sorgu sayisi */
+    val servedLocally: Int = 0,
+    /** Gercek DNS sunucusunun ortalama yanit gecikmesi (ms) */
+    val averageLatencyMs: Long = 0L
 ) {
     val durationSeconds: Long get() = (endedAtMillis - startedAtMillis) / 1000
 }

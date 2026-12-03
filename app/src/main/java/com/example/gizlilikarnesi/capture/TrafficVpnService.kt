@@ -14,6 +14,7 @@ import android.util.Log
 import com.example.gizlilikarnesi.MainActivity
 import com.example.gizlilikarnesi.analysis.ScanRecord
 import com.example.gizlilikarnesi.analysis.ScanResults
+import com.example.gizlilikarnesi.analysis.ScanTelemetry
 import com.example.gizlilikarnesi.data.BlockList
 import com.example.gizlilikarnesi.data.ScanStore
 import com.example.gizlilikarnesi.analysis.TrackerDatabase
@@ -66,6 +67,8 @@ class TrafficVpnService : VpnService() {
     /** Uygulamaya atanabilen / atanamayan DNS sorgusu sayisi (dogruluk olcumu). */
     @Volatile private var attributedQueries = 0
     @Volatile private var unattributedQueries = 0
+    @Volatile private var lastObservedDomain: String? = null
+    @Volatile private var lastObservedBlocked: Boolean = false
 
     /** Taramanin baslangic zamani (kayit kimligi ve suresi icin). */
     private var scanStartedAt = 0L
@@ -143,6 +146,15 @@ class TrafficVpnService : VpnService() {
         }
         vpnInterface = fd
 
+        observedDomains.clear()
+        firstSeen.clear()
+        BlockList.load(this)
+        attributedQueries = 0
+        unattributedQueries = 0
+        lastObservedDomain = null
+        lastObservedBlocked = false
+        ScanResults.clear()
+
         val output = FileOutputStream(fd.fileDescriptor)
         dnsRelay = DnsRelay(
             scope = serviceScope,
@@ -150,15 +162,10 @@ class TrafficVpnService : VpnService() {
             protect = { socket -> protect(socket) },
             // Birden fazla coroutine ayni anda cevap yazabilir; TUN'a giden
             // her paket tek parca yazilmali, o yuzden synchronized.
-            writeToTun = { packet -> synchronized(output) { output.write(packet) } }
+            writeToTun = { packet -> synchronized(output) { output.write(packet) } },
+            onStatsChanged = { publishTelemetry() }
         ).also { it.start() }
 
-        observedDomains.clear()
-        firstSeen.clear()
-        BlockList.load(this)
-        attributedQueries = 0
-        unattributedQueries = 0
-        ScanResults.clear()
         ScanResults.setScanning(scanStartedAt)
         Log.d(TAG, "VPN baslatildi, paket okuma dongusu basliyor")
         serviceScope.launch { runPacketLoop(fd, output) }
@@ -261,6 +268,14 @@ class TrafficVpnService : VpnService() {
             dnsRelay?.answerBlocked(buffer, packet) == true
         if (!blocked) dnsRelay?.forward(buffer, packet)
 
+        if (domain != null) {
+            lastObservedDomain = domain
+            lastObservedBlocked = blocked
+        }
+        // Yinelenen sorgularda da (onbellek ve tekrar engellenen denemeler)
+        // sayaclar hemen guncellensin diye `isNew` kontrolunden once yayinlanir.
+        publishTelemetry()
+
         if (domain == null) return
 
         val app = packageName ?: ScanResults.UNKNOWN_APP
@@ -274,6 +289,24 @@ class TrafficVpnService : VpnService() {
 
         val label = tracker?.let { " [TRACKER: ${it.company} / ${it.category.displayName}]" } ?: ""
         Log.d(TAG, "DNS SORGUSU: app=$app -> domain=$domain$label" + if (blocked) " [ENGELLENDI]" else "")
+    }
+
+    /** Canli DNS/engelleme/gecikme sayaclarini arayuze yayinlar. */
+    private fun publishTelemetry() {
+        val relay = dnsRelay
+        ScanResults.updateTelemetry(
+            ScanTelemetry(
+                attributedQueries = attributedQueries,
+                unattributedQueries = unattributedQueries,
+                dnsAnswered = relay?.answered?.get() ?: 0,
+                dnsFailed = relay?.failed?.get() ?: 0,
+                servedLocally = relay?.servedLocally?.get() ?: 0,
+                blockedQueries = relay?.blocked?.get() ?: 0,
+                averageLatencyMs = relay?.averageLatencyMs ?: 0L,
+                lastDomain = lastObservedDomain,
+                lastBlocked = lastObservedBlocked
+            )
+        )
     }
 
     /**
@@ -322,7 +355,9 @@ class TrafficVpnService : VpnService() {
             dnsAnswered = dnsRelay?.answered?.get() ?: 0,
             dnsFailed = dnsRelay?.failed?.get() ?: 0,
             firstSeen = firstSeen.mapValues { it.value.toMap() },
-            blockedQueries = dnsRelay?.blocked?.get() ?: 0
+            blockedQueries = dnsRelay?.blocked?.get() ?: 0,
+            servedLocally = dnsRelay?.servedLocally?.get() ?: 0,
+            averageLatencyMs = dnsRelay?.averageLatencyMs ?: 0L
         )
 
     /** VPN acilmadan once aktif agin (Wi-Fi/mobil) IPv4 DNS sunucusunu bulur. */

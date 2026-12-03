@@ -40,8 +40,16 @@ object ScanResults {
     private val _scanStartedAt = MutableStateFlow<Long?>(null)
     val scanStartedAt: StateFlow<Long?> = _scanStartedAt.asStateFlow()
 
+    /** Tarama sirasinda canli guncellenen DNS/engelleme/gecikme sayaclari. */
+    private val _telemetry = MutableStateFlow(ScanTelemetry())
+    val telemetry: StateFlow<ScanTelemetry> = _telemetry.asStateFlow()
+
     fun setScanning(startedAt: Long?) {
         _scanStartedAt.value = startedAt
+    }
+
+    fun updateTelemetry(telemetry: ScanTelemetry) {
+        _telemetry.value = telemetry
     }
 
     fun setHistory(records: List<ScanRecord>) {
@@ -51,6 +59,7 @@ object ScanResults {
     fun clear() {
         _reports.value = emptyList()
         _lastScan.value = null
+        _telemetry.value = ScanTelemetry()
     }
 
     /** En kotu not en ustte olacak sekilde siralanmis karneleri yayinlar. */

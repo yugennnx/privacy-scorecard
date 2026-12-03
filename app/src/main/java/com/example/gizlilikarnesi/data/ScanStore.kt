@@ -42,6 +42,8 @@ object ScanStore {
                 .put("dnsAnswered", record.dnsAnswered)
                 .put("dnsFailed", record.dnsFailed)
                 .put("blockedQueries", record.blockedQueries)
+                .put("servedLocally", record.servedLocally)
+                .put("averageLatencyMs", record.averageLatencyMs)
                 .put("firstSeen", JSONObject().apply {
                     record.firstSeen.forEach { (pkg, times) ->
                         put(pkg, JSONObject().apply { times.forEach { (d, t) -> put(d, t) } })
@@ -98,7 +100,9 @@ object ScanStore {
                     o.keys().asSequence().associateWith { o.getLong(it) }
                 }
             } ?: emptyMap(),
-            blockedQueries = json.optInt("blockedQueries")
+            blockedQueries = json.optInt("blockedQueries"),
+            servedLocally = json.optInt("servedLocally"),
+            averageLatencyMs = json.optLong("averageLatencyMs")
         )
     }.onFailure { Log.e(TAG, "Kayit okunamadi: ${file.name}", it) }.getOrNull()
 

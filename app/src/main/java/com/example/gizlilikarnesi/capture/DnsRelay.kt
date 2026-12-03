@@ -38,7 +38,9 @@ class DnsRelay(
     /** VpnService.protect: soketin kendi tunelimize geri dusmesini engeller */
     protect: (DatagramSocket) -> Boolean,
     /** Hazir IPv4+UDP cevap paketini TUN arayuzune yazar */
-    private val writeToTun: (ByteArray) -> Unit
+    private val writeToTun: (ByteArray) -> Unit,
+    /** Upstream yaniti veya zaman asimi sonrasinda canli telemetriyi yenilemek icin */
+    private val onStatsChanged: () -> Unit = {}
 ) {
     /** Cevabi bekleyen tek bir uygulama sorgusu: cevap kime, hangi ID ile gidecek. */
     private class Waiter(
@@ -159,12 +161,15 @@ class DnsRelay(
             runCatching { socket.send(DatagramPacket(entry.query, entry.query.size, server, 53)) }
             delay(ATTEMPT_TIMEOUT_MS)
         }
+        var timedOut = false
         synchronized(this) {
             if (inFlightById.remove(id) != null) {
                 inFlightByKey.remove(entry.key)
                 failed.incrementAndGet()
+                timedOut = true
             }
         }
+        if (timedOut) onStatsChanged()
     }
 
     private fun receiveLoop() {
@@ -194,6 +199,7 @@ class DnsRelay(
             cache[entry.key] = CachedAnswer(response, now + CACHE_TTL_MS)
             answered.incrementAndGet()
             totalLatencyMs.addAndGet(System.currentTimeMillis() - entry.sentAt)
+            onStatsChanged()
 
             for (waiter in entry.waiters) deliver(response, response.size, waiter)
         }

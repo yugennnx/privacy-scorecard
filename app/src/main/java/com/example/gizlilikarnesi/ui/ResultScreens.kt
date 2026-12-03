@@ -2,6 +2,7 @@ package com.example.gizlilikarnesi.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +44,9 @@ import com.example.gizlilikarnesi.analysis.EncryptedDns
 import com.example.gizlilikarnesi.analysis.ReportSummarizer
 import com.example.gizlilikarnesi.analysis.PrivacyGrader
 import com.example.gizlilikarnesi.analysis.ScanRecord
+import com.example.gizlilikarnesi.analysis.ScanTelemetry
 import com.example.gizlilikarnesi.analysis.TrackerDatabase
+import com.example.gizlilikarnesi.analysis.toTelemetry
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -56,11 +59,13 @@ import com.example.gizlilikarnesi.ui.theme.GelColors
 import com.example.gizlilikarnesi.ui.theme.GelD
 import com.example.gizlilikarnesi.ui.theme.GelF
 import com.example.gizlilikarnesi.ui.theme.GelSilver
+import com.example.gizlilikarnesi.ui.theme.Hairline
 import com.example.gizlilikarnesi.ui.theme.HudLabel
 import com.example.gizlilikarnesi.ui.theme.Ink
 import com.example.gizlilikarnesi.ui.theme.InkFaint
 import com.example.gizlilikarnesi.ui.theme.InkSoft
 import com.example.gizlilikarnesi.ui.theme.Silver
+import com.example.gizlilikarnesi.ui.theme.SkyMid
 
 // ---------------------------------------------------------------------------
 // Not ve kategori -> renk / etiket eslemeleri
@@ -142,7 +147,9 @@ fun HomeScreen(
     onExportClick: () -> Unit = {},
     history: List<ScanRecord> = emptyList(),
     onOpenScan: (ScanRecord) -> Unit = {},
-    onShowWelcome: () -> Unit = {}
+    onShowWelcome: () -> Unit = {},
+    telemetry: ScanTelemetry = ScanTelemetry(),
+    blockedCompanyCount: Int = 0
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -154,12 +161,20 @@ fun HomeScreen(
             ScanControlPanel(
                 scanning = scanning,
                 elapsedSeconds = elapsedSeconds,
+                telemetry = telemetry,
+                blockedCompanyCount = blockedCompanyCount,
                 onStartClick = onStartClick,
                 onStopClick = onStopClick
             )
         }
         if (reports.isNotEmpty()) {
-            item { SessionSummaryPanel(reports, lastScan = if (scanning) null else lastScan, onExportClick = onExportClick) }
+            item {
+                SessionSummaryPanel(
+                    reports = reports,
+                    lastScan = if (scanning) null else lastScan,
+                    onExportClick = onExportClick
+                )
+            }
         }
         item {
             GlassPanel(label = "UYGULAMALAR", trailingLabel = "%02d".format(reports.size)) {
@@ -274,6 +289,8 @@ private fun StatusPill(scanning: Boolean) {
 private fun ScanControlPanel(
     scanning: Boolean,
     elapsedSeconds: Long,
+    telemetry: ScanTelemetry,
+    blockedCompanyCount: Int,
     onStartClick: () -> Unit,
     onStopClick: () -> Unit
 ) {
@@ -283,6 +300,12 @@ private fun ScanControlPanel(
             HudRow("GEÇEN SÜRE", formatDuration(elapsedSeconds))
             Spacer(Modifier.height(12.dp))
             SignalWaveform(active = true)
+            Spacer(Modifier.height(10.dp))
+            TelemetryStrip(
+                telemetry = telemetry,
+                blockedCompanyCount = blockedCompanyCount,
+                showLiveTicker = true
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 "İnternetin kesilmez. Tarama sen durdurana kadar sürer; incelemek istediğin uygulamaları kullan, " +
@@ -296,11 +319,141 @@ private fun ScanControlPanel(
                 "Uygulamalarının hangi reklam ve analitik şirketleriyle konuştuğunu bulur, her uygulamaya A ile F arasında not verir.",
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (blockedCompanyCount > 0) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Engelleme hazır: $blockedCompanyCount şirket listede (tarama başladığında NXDOMAIN ile kesilir).",
+                    style = MaterialTheme.typography.bodySmall.copy(color = AquaDeep)
+                )
+            }
             Spacer(Modifier.height(14.dp))
             SignalWaveform(active = false)
             Spacer(Modifier.height(14.dp))
             GelButton("TARAMAYI BAŞLAT", onClick = onStartClick, modifier = Modifier.fillMaxWidth())
         }
+    }
+}
+
+/**
+ * Canli DNS telemetri ve engelleme sayaci seridi (2x2 izgarayla S23 gibi dar
+ * ekranlarda bile metin kesilmeden sigar).
+ */
+@Composable
+private fun TelemetryStrip(
+    telemetry: ScanTelemetry,
+    blockedCompanyCount: Int,
+    showLiveTicker: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            TelemetryCell(
+                label = "SORGU",
+                value = telemetry.totalQueries.toString(),
+                subtext = telemetry.attributionPercent?.let { "%$it uygulama atandı" } ?: "DNS sorgusu",
+                modifier = Modifier.weight(1f)
+            )
+            val hasBlocked = telemetry.blockedQueries > 0
+            TelemetryCell(
+                label = "ENGELLENEN",
+                value = telemetry.blockedQueries.toString(),
+                subtext = when {
+                    hasBlocked -> "NXDOMAIN ile kesildi"
+                    blockedCompanyCount > 0 -> "$blockedCompanyCount şirket listede"
+                    showLiveTicker -> "aktif engel yok"
+                    else -> "engellenen sorgu yok"
+                },
+                valueColor = if (hasBlocked) GelF.bottom else Ink,
+                subtextColor = when {
+                    hasBlocked -> GelF.bottom
+                    blockedCompanyCount > 0 -> AquaDeep
+                    else -> InkSoft
+                },
+                accentColors = if (hasBlocked) GelF else null,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            TelemetryCell(
+                label = "ÖNBELLEK",
+                value = telemetry.servedLocally.toString(),
+                subtext = "yerelden yanıtlandı",
+                valueColor = if (telemetry.servedLocally > 0) AquaDeep else Ink,
+                modifier = Modifier.weight(1f)
+            )
+            TelemetryCell(
+                label = "GECİKME",
+                // Eski kayitlarda gecikme hic saklanmadi (0): olculmemis degeri "0 ms" gibi gostermeyelim
+                value = if (telemetry.dnsAnswered > 0 && telemetry.averageLatencyMs > 0) "${telemetry.averageLatencyMs} ms" else "—",
+                subtext = if (telemetry.dnsAnswered > 0) "${telemetry.dnsAnswered} DNS yanıtı" else "ölçüm bekleniyor",
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (showLiveTicker && telemetry.lastDomain != null) {
+            val dot = if (telemetry.lastBlocked) GelF else GelB
+            val shape = RoundedCornerShape(10.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Color.White.copy(alpha = 0.72f))
+                    .border(1.dp, if (telemetry.lastBlocked) GelF.bottom.copy(alpha = 0.35f) else Hairline, shape)
+                    .padding(horizontal = 10.dp, vertical = 7.dp)
+            ) {
+                Box(
+                    Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(Brush.verticalGradient(listOf(dot.top, dot.bottom)))
+                )
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    if (telemetry.lastBlocked) "ENGELLENDİ" else "SON SORGU",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = if (telemetry.lastBlocked) GelF.bottom else AquaDeep
+                    )
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    telemetry.lastDomain,
+                    style = MaterialTheme.typography.bodySmall.copy(color = Ink),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TelemetryCell(
+    label: String,
+    value: String,
+    subtext: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = Ink,
+    subtextColor: Color = InkSoft,
+    accentColors: GelColors? = null
+) {
+    val shape = RoundedCornerShape(12.dp)
+    val bg = if (accentColors != null) {
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.85f), accentColors.top.copy(alpha = 0.28f)))
+    } else {
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.72f), SkyMid.copy(alpha = 0.55f)))
+    }
+    val borderColor = accentColors?.bottom?.copy(alpha = 0.42f) ?: Hairline
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 12.dp, vertical = 9.dp)
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(color = InkSoft), maxLines = 1)
+        Spacer(Modifier.height(3.dp))
+        Text(value, style = MaterialTheme.typography.titleLarge.copy(color = valueColor), maxLines = 1)
+        Text(subtext, style = MaterialTheme.typography.bodySmall.copy(color = subtextColor), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -330,8 +483,18 @@ private fun SessionSummaryPanel(
                 }
             }
         }
-        // Bitmis tarama: ne zaman yapildigi + tabloya aktarma dugmesi
+        // Bitmis tarama: telemetri ozeti + ne zaman yapildigi + tabloya aktarma dugmesi
         if (lastScan != null) {
+            val scanTelemetry = remember(lastScan) { lastScan.toTelemetry() }
+            if (scanTelemetry.totalQueries > 0) {
+                Spacer(Modifier.height(12.dp))
+                // Bitmis tarama: bugunku engel listesi o taramayi anlatmaz, gosterilmez
+                TelemetryStrip(
+                    telemetry = scanTelemetry,
+                    blockedCompanyCount = 0,
+                    showLiveTicker = false
+                )
+            }
             Spacer(Modifier.height(10.dp))
             HairlineDivider()
             Spacer(Modifier.height(10.dp))

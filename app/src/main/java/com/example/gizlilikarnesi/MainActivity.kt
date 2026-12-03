@@ -231,6 +231,7 @@ fun PrivacyScorecardApp(
     val reports by ScanResults.reports.collectAsState()
     val lastScan by ScanResults.lastScan.collectAsState()
     val history by ScanResults.history.collectAsState()
+    val telemetry by ScanResults.telemetry.collectAsState()
     val blocked by BlockList.companies.collectAsState()
 
     // rememberSaveable: ekran donse bile hangi detayda oldugumuz kaybolmasin.
@@ -276,7 +277,9 @@ fun PrivacyScorecardApp(
             onExportClick = onExportClick,
             history = history,
             onOpenScan = onOpenScan,
-            onShowWelcome = onShowWelcome
+            onShowWelcome = onShowWelcome,
+            telemetry = telemetry,
+            blockedCompanyCount = blocked.size
         )
     }
 }
